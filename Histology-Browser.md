@@ -29,6 +29,25 @@ The left **data column** (1–2) is for finding sections. The right side (3–5)
 them. You can hide either part: **View > Show/Hide Data Column** (Ctrl+Shift+D),
 **Show/Hide Display Row** (Ctrl+Shift+P), or both at once (Ctrl+H).
 
+### Toolbar
+
+The row of icons along the top repeats the controls you use most, so they stay in reach even
+with both panels hidden. Hold the pointer over an icon to see its name, what it does and its
+shortcut. From left to right:
+
+| Group | Tools |
+|---|---|
+| **Dataset** | Choose the root folder; Load Dataset (Ctrl+L) |
+| **Sections** | First, previous, next and last section; Select All; Reset filters; mark the selection **Measured** (Ctrl+M) |
+| **Line ROI** | Edit ROI (stays pressed while you edit); Draw Line; Add ROI; Save ROI; Revert; Detect, Mark and Clear the brain surface |
+| **Drawing** | Contrast... (Ctrl+Shift+C); then the overlays Line ROI, Sampling band, Shade ROI by intensity, Band grid, Brain surface: pressed means drawn |
+| **Panels** | Data column, Display row: pressed means on screen |
+| **Output** | Open in Figure, Export View, Export Data..., Open in Fiji, Open Folder |
+| **Help** | Keyboard shortcuts (F1) |
+
+Each tool does exactly what the button, switch or menu item of the same name does, and is greyed
+out whenever that control is.
+
 ### 1 · Look Up: find sections
 
 - **Search box.** Space-separated terms, and a row must match *every* term. It searches subject,
@@ -62,9 +81,11 @@ choice is remembered.
 Select one row to see it large. Shift- or Ctrl-click to compare several side by side, up to
 **Max tiles** (default 12). The buttons:
 
-- **< Prev / Next >** (Ctrl+Up / Ctrl+Down)
+- **Load**: scan the root folder and build the catalog, as **Dataset > Load Dataset** does (Ctrl+L)
+- **Up and down arrows**: the previous and the next section (Ctrl+Up / Ctrl+Down)
 - **Select All** (Ctrl+A)
 - **Open Folder** (Ctrl+Shift+F)
+- **Columns...**: which columns the table shows, and in what order
 
 With the [Sheets API tracker](Section-Tracker#option-c-reading-and-writing-over-the-sheets-api),
 **Ctrl+M** marks every selected section `Measured` in the tracker. Once everything selected is
@@ -78,7 +99,7 @@ The controls are grouped in rows, each named on the left. The groups are the sam
 
 | Group | Controls |
 |---|---|
-| **Image** | Rendition: `Projection`, `Mid plane`, `Composite`, `Raw`. **Channel**. **Colormap**: `gray`, `bone`, `hot`, `parula`, `turbo`, `green`, `magenta`. **Contrast %**: lower and upper percentile, default 0.5 and 99.7. **Background** of the image panel. **Max tiles** (12). |
+| **Image** | Rendition: `Projection`, `Mid plane`, `Composite`, `Raw`. **Channel**. **Colormap**: `gray`, `bone`, `hot`, `parula`, `turbo`, `green`, `magenta`. **Contrast...** (Ctrl+Shift+C) opens the [Adjust Contrast window](#adjust-contrast-window); the two fields after it are the lower and upper percentile, default 0.5% and 99.7%. **Background** of the image panel. **Max tiles** (12). |
 | **Overlays** | **Line ROI** (Ctrl+1), **Sampling band** (Ctrl+2), **Shade ROI by intensity** (Ctrl+3), **Band grid**, **Brain surface** (Ctrl+4). At the right end: **Open in Figure** (Ctrl+O), **Export View** (Ctrl+P), **Export Data...** (Ctrl+Shift+E), **Open in Fiji** (Ctrl+Shift+O). |
 | **Profiles** | **Position** of the profile plot (`Below images`, `Above images`, `Left of images`, `Right of images`, `Hidden`, `Profiles only`). **Size %**: the plot's share (default 33). **Normalize** and **over** (`Each trace` / `All traces`). **Distance**: `As measured`, `From line start`, `Percent of line`, `From brain surface`. |
 | **ROI** | **ROI** selector for sections with several ROIs. **Add ROI** (Ctrl+N). **Name ROIs...** **Edit ROI** (Ctrl+E), **Width px**, **Draw Line** (Ctrl+D), **Save ROI** (Ctrl+S), **Revert** (Ctrl+Z). The line below lists the section's ROIs and says what the buttons will act on. |
@@ -86,6 +107,39 @@ The controls are grouped in rows, each named on the left. The groups are the sam
 
 Everything in this panel is also in the **Display** menu, so you can hide the panel (Ctrl+Shift+P)
 without losing any control.
+
+#### Adjust Contrast window
+
+Open it with **Contrast...** on the panel, **Display > Adjust Contrast...**, **Adjust
+Contrast...** on a tile's right-click menu, or **Ctrl+Shift+C**, the same key as Fiji's
+Brightness/Contrast. It stays on top of other windows, the browser keeps working underneath it,
+and the tiles follow a slider while you drag it.
+
+| Control | What it does |
+|---|---|
+| **Histogram** | Pixels of the marked tile, on a log scale. Click another tile to see its histogram. Solid lines are the black and white points that tile is drawn with; the dashed curve is how intensities map to the screen. A merge, or a composite stretched color by color, gets a histogram, a curve and a pair of lines for each channel, in that channel's color. The channel chosen under **Channel** is drawn in front. |
+| **Channel** | Which channel **Black** and **White** are for: one channel of a merge, one color of a composite stretched color by color, or **All channels**. With several channels it starts on the first. Greyed when the tile has only one. |
+| **Black**, **White** | A **fixed range**, in image units, for the chosen channel, the same in every tile, so sections are compared on the same scale. The first move starts from the picture on screen, and every other channel is fixed where it stands, so nothing else changes. |
+| **Gamma** | Applied after black and white: `out = in ^ gamma`. Below 1 brings up faint staining, above 1 pushes it down. Black and white stay put. Default 1. |
+| **Method** | `Auto (percentiles)` or `Fixed range`. |
+| **Percentiles** | The same two numbers as the panel. Greyed, like the panel's, while a fixed range is in force. |
+| **Measured on** | `Each tile`: every section fills the range on its own. `All tiles together`: one pair of points from every tile on screen, so a dimmer section looks dimmer. |
+| **RGB images** | For composites and other RGB files. `Keep color balance` (default) stretches the three colors together, with one range. `Stretch each color` stretches them separately, which brings up a dim stain, and gives each color a range of its own. |
+| **Auto** / **Reset** | Back to the percentiles, keeping the fixed ranges for later / back to the defaults, with no fixed ranges. |
+
+**Each channel keeps its own range.** The channels of a merge are different stains of unrelated
+brightness, so a range set for channel 2 applies to channel 2 only, in the merge and when it is
+shown on its own. A composite's range is kept apart from the stack's channels, because the two
+are not in the same units. A channel with no range of its own is drawn by its percentiles.
+
+**Contrast is remembered for each stain.** When the selected sections are all one stain, the
+contrast set while they are on screen is kept for that stain. Selecting sections of that stain
+later brings it back, the way the colormap comes back. A stain with nothing remembered keeps
+the contrast on screen. A selection of several stains is no stain's, so nothing is recorded
+for it. The foot of the window says which stain the contrast is being remembered for.
+
+Contrast and gamma change the picture only, and that includes what **Export View** and **Open in
+Figure** produce. Profiles are always measured from the original pixels.
 
 ### 4 · Images: one tile per selected section
 
@@ -99,7 +153,7 @@ profile plot all share it, so you can match a picture to its curve at a glance.
 - **ROI target**: the tile that ROI buttons act on has a heavier frame and a filled label ending
   in `(ROI target)`. Click any tile to make it the target. This doesn't change the selection.
 - **Right-click** any part of a tile for a menu:
-  - rendition, channel, colormap and background;
+  - rendition, channel, colormap, background, and **Adjust Contrast...** for that tile;
   - the overlay switches;
   - **Edit ROI**, **Draw Line**, **Open Containing Folder**, **Open in Figure** and
     **Export View**.
@@ -227,9 +281,10 @@ with NaN coordinates and `RoiState` `none`.
 
 ## Preferences
 
-Window position and size, display settings, catalog columns and sort order, filename pattern,
-ROI names, and tracker settings are all remembered between sessions. They are stored in the
-MATLAB preference group `HistologyImageBrowser`.
+Window position and size, display settings (contrast and gamma included, and the colormap and
+contrast for each stain), catalog columns and sort order, filename pattern, ROI names, and
+tracker settings are all remembered between sessions. They are stored in the MATLAB preference
+group `HistologyImageBrowser`.
 
 - The key file for the Sheets API is stored **by path only**. Its contents are never copied.
 - If the saved window position is on a monitor that's no longer attached, it is discarded.
@@ -240,6 +295,8 @@ To start fresh: `rmpref("HistologyImageBrowser")`.
 
 - **Overlay toggles and ROI edits redraw only what changed.** Line, band, shading, grid,
   dragging and saving update in place.
-- **Pixel changes rebuild the whole grid.** That covers rendition, channel, colormap, contrast,
+- **Contrast and gamma restretch the tiles in place.** Nothing is read again and the overlays
+  stay put, which is what lets the Adjust Contrast sliders preview as you drag them.
+- **Other pixel changes rebuild the whole grid.** That covers rendition, channel, colormap,
   Max tiles and background.
 - **Large selections:** keep **Max tiles** modest.
